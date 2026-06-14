@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, User, Bot, Sparkles, Terminal, Copy, Check, RefreshCw } from 'lucide-react';
+import { Send, User, Bot, Sparkles, Terminal, Copy, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { chatWithGeminiFlash } from '@/ai/flows/chat-with-gemini-flash';
