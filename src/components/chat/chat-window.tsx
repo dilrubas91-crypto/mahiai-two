@@ -2,27 +2,26 @@
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, User, Bot, Sparkles, RefreshCw, Plus, Image as ImageIcon } from 'lucide-react';
+import { Send, User, Bot, RefreshCw, Plus, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { chatWithGeminiFlash } from '@/ai/flows/chat-with-gemini-flash';
 import { cn } from '@/lib/utils';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { Message } from '@/app/chat/page';
 
-type Message = {
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: Date;
-};
+interface ChatWindowProps {
+  messages: Message[];
+  activeKeyIndex: number;
+  isRotating: boolean;
+  onUpdateMessages: (messages: Message[]) => void;
+  onNewChat: () => void;
+}
 
-const STORAGE_KEY = 'mahi_ai_chat_history';
-
-export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: number; isRotating: boolean }) {
-  const [messages, setMessages] = useState<Message[]>([]);
+export function ChatWindow({ messages, activeKeyIndex, isRotating, onUpdateMessages, onNewChat }: ChatWindowProps) {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -32,51 +31,9 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
     }
   };
 
-  // Hydration fix and initial load
-  useEffect(() => {
-    const savedMessages = localStorage.getItem(STORAGE_KEY);
-    if (savedMessages) {
-      try {
-        const parsed = JSON.parse(savedMessages);
-        const formatted = parsed.map((msg: any) => ({
-          ...msg,
-          timestamp: new Date(msg.timestamp)
-        }));
-        setMessages(formatted);
-      } catch (error) {
-        console.error("Failed to load chat history:", error);
-      }
-    }
-    setIsMounted(true);
-
-    // Listen for external clear requests
-    const handleClear = () => {
-      setMessages([]);
-      setInputValue('');
-      localStorage.removeItem(STORAGE_KEY);
-    };
-    window.addEventListener('chat-cleared', handleClear);
-    return () => window.removeEventListener('chat-cleared', handleClear);
-  }, []);
-
-  // Persist messages to localStorage
-  useEffect(() => {
-    if (isMounted) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-    }
-  }, [messages, isMounted]);
-
   useEffect(() => {
     scrollToBottom();
   }, [messages, isLoading]);
-
-  const handleNewChat = () => {
-    if (confirm("Clear current conversation?")) {
-      setMessages([]);
-      setInputValue('');
-      localStorage.removeItem(STORAGE_KEY);
-    }
-  };
 
   const handleImageClick = () => {
     fileInputRef.current?.click();
@@ -92,7 +49,8 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
       timestamp: new Date(),
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    const updatedMessages = [...messages, userMessage];
+    onUpdateMessages(updatedMessages);
     setInputValue('');
     setIsLoading(true);
 
@@ -107,22 +65,18 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
         content: response.response,
         timestamp: new Date(),
       };
-      setMessages((prev) => [...prev, assistantMessage]);
+      onUpdateMessages([...updatedMessages, assistantMessage]);
     } catch (error) {
       const errorMessage: Message = {
         role: 'assistant',
-        content: "### ❌ Error\nAI মডেলের সাথে যোগাযোগ বিচ্ছিন্ন হয়েছে। অনুগ্রহ করে আপনার ইন্টারনেট সংযোগ বা API Key চেক করুন।",
+        content: "### ❌ Connection Error\nAI মডেলের সাথে যোগাযোগ করা সম্ভব হচ্ছে না। আপনার ইন্টারনেট সংযোগ বা API Key চেক করুন।",
         timestamp: new Date(),
       };
-      setMessages((prev) => [...prev, errorMessage]);
+      onUpdateMessages([...updatedMessages, errorMessage]);
     } finally {
       setIsLoading(false);
     }
   };
-
-  if (!isMounted) {
-    return null; // Prevent hydration mismatch
-  }
 
   return (
     <div className="w-full h-full flex flex-col relative">
@@ -139,13 +93,24 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
       <ScrollArea className="flex-1 w-full">
         <div className="max-w-3xl mx-auto px-4 py-12">
           {messages.length === 0 ? (
-            <div className="h-[60vh] flex flex-col items-center justify-center text-center space-y-6">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-primary to-accent flex items-center justify-center animate-pulse">
-                <Bot className="w-6 h-6 text-white" />
+            <div className="h-[60vh] flex flex-col items-center justify-center text-center space-y-8">
+              <div className="w-16 h-16 rounded-[2rem] bg-gradient-to-tr from-primary to-accent flex items-center justify-center shadow-2xl shadow-primary/20 animate-in zoom-in-50 duration-500">
+                <Bot className="w-8 h-8 text-white" />
               </div>
-              <div className="space-y-2">
-                <h1 className="text-4xl font-headline font-bold text-foreground">Hello! How can I help you today?</h1>
-                <p className="text-muted-foreground max-w-sm mx-auto">Mahi AI Gemini Console is ready to assist with your queries using precision intelligence.</p>
+              <div className="space-y-3">
+                <h1 className="text-4xl md:text-5xl font-headline font-bold text-foreground tracking-tight">How can I help you?</h1>
+                <p className="text-muted-foreground max-w-md mx-auto leading-relaxed">Mahi AI is powered by Gemini 3 Flash for high-precision intelligence and rapid response times.</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-lg mt-4">
+                {["Explain quantum physics", "Write a Python script", "Summarize this article", "Help me brainstorm"].map((text) => (
+                  <button 
+                    key={text}
+                    onClick={() => setInputValue(text)}
+                    className="p-4 rounded-2xl border bg-secondary/30 hover:bg-secondary/60 text-sm text-left transition-colors"
+                  >
+                    {text}
+                  </button>
+                ))}
               </div>
             </div>
           ) : (
@@ -154,13 +119,13 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
                 <div 
                   key={idx} 
                   className={cn(
-                    "flex gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500 ease-out",
+                    "flex gap-6 animate-in fade-in slide-in-from-bottom-2 duration-300",
                     msg.role === 'user' ? "flex-row-reverse" : "flex-row"
                   )}
                 >
                   <div className={cn(
-                    "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
-                    msg.role === 'assistant' ? "bg-gradient-to-br from-primary to-accent" : "bg-secondary border border-border"
+                    "w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-1",
+                    msg.role === 'assistant' ? "bg-gradient-to-br from-primary to-accent shadow-lg shadow-primary/20" : "bg-secondary border border-border"
                   )}>
                     {msg.role === 'assistant' ? (
                       <Bot className="w-4 h-4 text-white" />
@@ -170,29 +135,30 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
                   </div>
                   
                   <div className={cn(
-                    "max-w-[85%] rounded-2xl p-4 text-sm leading-relaxed",
-                    msg.role === 'user' ? "bg-secondary/60 text-foreground" : "bg-transparent text-foreground markdown-content w-full"
+                    "max-w-[85%] rounded-3xl p-2",
+                    msg.role === 'user' ? "bg-secondary/40 px-6 py-4" : "bg-transparent w-full"
                   )}>
                     {msg.role === 'assistant' ? (
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                        {msg.content}
-                      </ReactMarkdown>
+                      <div className="markdown-content">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                          {msg.content}
+                        </ReactMarkdown>
+                      </div>
                     ) : (
-                      <div className="whitespace-pre-wrap">{msg.content}</div>
+                      <div className="whitespace-pre-wrap text-foreground/90">{msg.content}</div>
                     )}
                   </div>
                 </div>
               ))}
               
               {isLoading && (
-                <div className="flex gap-4 animate-in fade-in duration-300">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shrink-0 animate-pulse">
+                <div className="flex gap-6 animate-in fade-in duration-300">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shrink-0 animate-pulse">
                     <Bot className="w-4 h-4 text-white" />
                   </div>
-                  <div className="space-y-2 flex-1 pt-2">
-                    <div className="h-2 w-full bg-secondary rounded animate-pulse" />
-                    <div className="h-2 w-3/4 bg-secondary rounded animate-pulse" />
-                    <div className="h-2 w-1/2 bg-secondary rounded animate-pulse" />
+                  <div className="space-y-3 flex-1 pt-3">
+                    <div className="h-2 w-full bg-secondary rounded-full animate-pulse" />
+                    <div className="h-2 w-3/4 bg-secondary rounded-full animate-pulse" />
                   </div>
                 </div>
               )}
@@ -202,25 +168,25 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
         </div>
       </ScrollArea>
 
-      <div className="w-full max-w-3xl mx-auto px-4 pb-6 pt-2">
+      <div className="w-full max-w-3xl mx-auto px-4 pb-8 pt-2">
         <form 
           onSubmit={handleSubmit}
-          className="relative group bg-secondary/80 backdrop-blur-md border border-border focus-within:border-primary/50 rounded-3xl transition-all duration-300 shadow-xl overflow-hidden px-2 py-1 flex items-end gap-2"
+          className="relative group bg-secondary/80 backdrop-blur-xl border border-border focus-within:border-primary/50 rounded-[2rem] transition-all duration-500 shadow-2xl overflow-hidden px-3 py-2 flex items-end gap-2"
         >
           <Button 
             type="button"
             variant="ghost" 
             size="icon" 
-            className="w-10 h-10 rounded-full text-muted-foreground hover:bg-secondary shrink-0"
-            onClick={handleNewChat}
+            className="w-10 h-10 rounded-full text-muted-foreground hover:bg-secondary shrink-0 mb-1"
+            onClick={onNewChat}
             title="New Chat"
           >
             <Plus className="w-5 h-5" />
           </Button>
           
           <textarea 
-            className="flex-1 bg-transparent border-none focus:ring-0 text-sm py-3 px-2 min-h-[44px] max-h-48 resize-none placeholder:text-muted-foreground/60 scrollbar-hide"
-            placeholder="Ask Mahi AI anything..."
+            className="flex-1 bg-transparent border-none focus:ring-0 text-base py-3 px-3 min-h-[48px] max-h-48 resize-none placeholder:text-muted-foreground/40 scrollbar-hide"
+            placeholder="Type your message..."
             rows={1}
             value={inputValue}
             onChange={(e) => {
@@ -252,8 +218,8 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
               type="submit" 
               size="icon" 
               className={cn(
-                "w-10 h-10 rounded-full transition-all duration-300",
-                inputValue.trim() ? "bg-primary text-primary-foreground shadow-lg scale-100" : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed scale-90"
+                "w-10 h-10 rounded-full transition-all duration-500",
+                inputValue.trim() ? "bg-primary text-primary-foreground shadow-xl scale-100" : "bg-muted text-muted-foreground opacity-30 cursor-not-allowed scale-90"
               )}
               disabled={!inputValue.trim() || isLoading}
             >
@@ -262,15 +228,15 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
           </div>
         </form>
         
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
           {isRotating && (
-            <div className="flex items-center gap-2 text-[10px] font-headline font-bold text-primary tracking-widest uppercase animate-pulse">
+            <div className="flex items-center gap-2 text-[10px] font-bold text-primary tracking-widest uppercase animate-pulse">
               <RefreshCw className="w-3 h-3 animate-spin" />
-              Key Rotation Active (ID: 0{activeKeyIndex + 1})
+              Auto-Scaling Nodes: Active
             </div>
           )}
-          <div className="text-[10px] text-muted-foreground/60 flex items-center gap-1 uppercase tracking-tighter">
-            <Bot className="w-3 h-3" /> Gemini 3 Flash Preview
+          <div className="text-[10px] text-muted-foreground/40 flex items-center gap-1 uppercase font-bold tracking-tighter">
+             GEMINI-3-FLASH-PREVIEW-ENABLED
           </div>
         </div>
       </div>
