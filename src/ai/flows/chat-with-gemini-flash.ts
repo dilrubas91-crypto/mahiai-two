@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview A Genkit flow for conversing with the 'gemini-3-flash-preview' model.
+ * @fileOverview A Genkit flow for conversing with the Gemini models.
  *
  * - chatWithGeminiFlash - A function that handles sending a text query and receiving an AI-generated response.
  * - ChatWithGeminiFlashInput - The input type for the chatWithGeminiFlash function.
@@ -20,16 +20,34 @@ const ChatWithGeminiFlashOutputSchema = z.object({
 });
 export type ChatWithGeminiFlashOutput = z.infer<typeof ChatWithGeminiFlashOutputSchema>;
 
+/**
+ * Main entry point for chatting with the AI.
+ * Handles security errors like leaked API keys gracefully.
+ */
 export async function chatWithGeminiFlash(input: ChatWithGeminiFlashInput): Promise<ChatWithGeminiFlashOutput> {
-  return chatWithGeminiFlashFlow(input);
+  try {
+    return await chatWithGeminiFlashFlow(input);
+  } catch (error: any) {
+    // If the API key is leaked or forbidden (403), provide actionable advice to the user.
+    if (error.message?.toLowerCase().includes('leaked') || error.message?.includes('403')) {
+      return { 
+        response: `### ⚠️ Security Alert: API Key Revoked\n\nIt appears your **Gemini API Key** has been reported as leaked and has been automatically revoked by Google for your security. \n\n**To restore service:**\n1. Go to the [Google AI Studio API Keys page](https://aistudio.google.com/app/apikey).\n2. Generate a **new API key**.\n3. Update your environment variables (e.g., \`GOOGLE_GENAI_API_KEY\`) with the new value.\n4. Restart your application.`
+      };
+    }
+    
+    // Log unexpected errors and return a generic message
+    console.error('Genkit Flow Error:', error);
+    return { 
+      response: "### ❌ System Error\nAn unexpected error occurred while communicating with the intelligence core. Please check your connection or system logs." 
+    };
+  }
 }
 
 // Define a prompt preparer to construct the text prompt using Handlebars.
-// This object is then called by the flow to get the prompt content.
 const chatPromptPreparer = ai.definePrompt({
   name: 'chatPromptPreparer',
   input: { schema: ChatWithGeminiFlashInputSchema },
-  output: { schema: z.string() }, // Output is a simple string to be used as the prompt for the model
+  output: { schema: z.string() }, 
   prompt: `You are a helpful AI assistant. Respond to the user's query in markdown format.
 
 Query: {{{query}}}`,
@@ -42,25 +60,24 @@ const chatWithGeminiFlashFlow = ai.defineFlow(
     outputSchema: ChatWithGeminiFlashOutputSchema,
   },
   async (input) => {
-    // Use the prompt preparer to get the actual prompt string that includes markdown instructions.
+    // This call uses the default model 'gemini-2.5-flash' defined in genkit.ts
     const { output: preparedPromptText } = await chatPromptPreparer(input);
 
     let fullResponse = '';
-    // Use ai.generateStream to get real-time streaming responses from the 'gemini-3-flash-preview' model.
+    // Streaming response for low latency
     const { stream, response } = ai.generateStream({
-      model: 'googleai/gemini-3-flash-preview',
+      model: 'googleai/gemini-2.5-flash',
       prompt: [
-        { text: preparedPromptText } // The prepared prompt text is passed as a text part
+        { text: preparedPromptText } 
       ],
     });
 
-    // Iterate over the stream chunks to build the full response.
     for await (const chunk of stream) {
       if (chunk.text) {
         fullResponse += chunk.text;
       }
     }
-    await response; // Ensure the full stream has completed and all data is received.
+    await response; 
 
     return { response: fullResponse };
   }

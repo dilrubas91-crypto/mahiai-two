@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
@@ -54,10 +53,9 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
       };
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
-      console.error('Chat error:', error);
       const errorMessage: Message = {
         role: 'assistant',
-        content: "Error: Failed to process query. API rotation may be in progress.",
+        content: "Error: Failed to process query. The connection to the AI model was interrupted.",
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMessage]);
@@ -85,7 +83,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
             </div>
             <div className="max-w-md space-y-3">
               <h2 className="text-2xl font-headline font-bold">Mahi AI Precision Console</h2>
-              <p className="text-muted-foreground">Powered by gemini-3-flash-preview. Send a query to start an ultra-low latency session.</p>
+              <p className="text-muted-foreground">Powered by Gemini. Send a query to start an ultra-low latency session.</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-lg">
               {[
