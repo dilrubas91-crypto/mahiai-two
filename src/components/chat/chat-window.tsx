@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
@@ -20,6 +21,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const scrollToBottom = () => {
     if (scrollRef.current) {
@@ -30,6 +32,15 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
   useEffect(() => {
     scrollToBottom();
   }, [messages, isLoading]);
+
+  const handleNewChat = () => {
+    setMessages([]);
+    setInputValue('');
+  };
+
+  const handleImageClick = () => {
+    fileInputRef.current?.click();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,13 +82,24 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
 
   return (
     <div className="w-full h-full flex flex-col relative">
+      <input 
+        type="file" 
+        ref={fileInputRef} 
+        className="hidden" 
+        accept="image/*"
+        onChange={(e) => {
+          // Placeholder for image handling
+          console.log("Image selected:", e.target.files?.[0]);
+        }}
+      />
+      
       {/* Messages Area */}
       <ScrollArea className="flex-1 w-full">
         <div className="max-w-3xl mx-auto px-4 py-12">
           {messages.length === 0 ? (
             <div className="h-[60vh] flex flex-col items-center justify-center text-center space-y-6">
               <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-primary to-accent flex items-center justify-center animate-pulse">
-                <Sparkles className="w-6 h-6 text-white" />
+                <Bot className="w-6 h-6 text-white" />
               </div>
               <div className="space-y-2">
                 <h1 className="text-4xl font-headline font-bold text-foreground">Hello! How can I help you today?</h1>
@@ -99,7 +121,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
                     msg.role === 'assistant' ? "bg-gradient-to-br from-primary to-accent" : "bg-secondary border border-border"
                   )}>
                     {msg.role === 'assistant' ? (
-                      <Sparkles className="w-4 h-4 text-white" />
+                      <Bot className="w-4 h-4 text-white" />
                     ) : (
                       <User className="w-4 h-4 text-foreground" />
                     )}
@@ -123,7 +145,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
               {isLoading && (
                 <div className="flex gap-4 animate-in fade-in duration-300">
                   <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shrink-0 animate-pulse">
-                    <Sparkles className="w-4 h-4 text-white" />
+                    <Bot className="w-4 h-4 text-white" />
                   </div>
                   <div className="space-y-2 flex-1 pt-2">
                     <div className="h-2 w-full bg-secondary rounded animate-pulse" />
@@ -142,13 +164,15 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
       <div className="w-full max-w-3xl mx-auto px-4 pb-6 pt-2">
         <form 
           onSubmit={handleSubmit}
-          className="relative group bg-secondary/80 backdrop-blur-md border border-border focus-within:border-primary/50 rounded-full transition-all duration-300 shadow-xl overflow-hidden px-2 py-1 flex items-end gap-2"
+          className="relative group bg-secondary/80 backdrop-blur-md border border-border focus-within:border-primary/50 rounded-3xl transition-all duration-300 shadow-xl overflow-hidden px-2 py-1 flex items-end gap-2"
         >
           <Button 
             type="button"
             variant="ghost" 
             size="icon" 
             className="w-10 h-10 rounded-full text-muted-foreground hover:bg-secondary shrink-0"
+            onClick={handleNewChat}
+            title="New Chat"
           >
             <Plus className="w-5 h-5" />
           </Button>
@@ -177,6 +201,8 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
               variant="ghost" 
               size="icon" 
               className="w-10 h-10 rounded-full text-muted-foreground hover:bg-secondary"
+              onClick={handleImageClick}
+              title="Upload Image"
             >
               <ImageIcon className="w-5 h-5" />
             </Button>
