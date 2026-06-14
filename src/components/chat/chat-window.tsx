@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, User, Bot, RefreshCw, Plus, Image as ImageIcon, Copy, Check } from 'lucide-react';
+import { Send, User, Bot, RefreshCw, Plus, Image as ImageIcon, Copy, Check, Atom, Code2, FileText, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { chatWithGeminiFlash } from '@/ai/flows/chat-with-gemini-flash';
@@ -124,6 +124,13 @@ export function ChatWindow({ messages, activeKeyIndex, isRotating, onUpdateMessa
     }
   };
 
+  const suggestionPrompts = [
+    { text: "Explain quantum physics", icon: <Atom className="w-4 h-4 text-primary" /> },
+    { text: "Write a Python script", icon: <Code2 className="w-4 h-4 text-primary" /> },
+    { text: "Summarize this article", icon: <FileText className="w-4 h-4 text-primary" /> },
+    { text: "Help me brainstorm", icon: <Lightbulb className="w-4 h-4 text-primary" /> }
+  ];
+
   return (
     <div className="w-full h-full flex flex-col relative">
       <input 
@@ -148,13 +155,16 @@ export function ChatWindow({ messages, activeKeyIndex, isRotating, onUpdateMessa
                 <p className="text-muted-foreground max-w-md mx-auto leading-relaxed">MAHI AI II is ready for high-precision intelligence and rapid response times.</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-lg mt-4">
-                {["Explain quantum physics", "Write a Python script", "Summarize this article", "Help me brainstorm"].map((text) => (
+                {suggestionPrompts.map((item) => (
                   <button 
-                    key={text}
-                    onClick={() => setInputValue(text)}
-                    className="p-4 rounded-2xl border bg-secondary/30 hover:bg-secondary/60 text-sm text-left transition-colors"
+                    key={item.text}
+                    onClick={() => setInputValue(item.text)}
+                    className="p-4 rounded-2xl border bg-secondary/30 hover:bg-secondary/60 text-sm text-left transition-all hover:scale-[1.02] flex items-center gap-4 group"
                   >
-                    {text}
+                    <div className="w-10 h-10 rounded-xl bg-background border border-border flex items-center justify-center shrink-0 group-hover:border-primary/50 transition-colors">
+                      {item.icon}
+                    </div>
+                    <span className="font-medium">{item.text}</span>
                   </button>
                 ))}
               </div>
@@ -202,7 +212,6 @@ export function ChatWindow({ messages, activeKeyIndex, isRotating, onUpdateMessa
                               return <code className={className} {...props}>{children}</code>;
                             },
                             pre({ children }) {
-                              // By default pre will just pass children to code component above
                               return <>{children}</>;
                             }
                           }}
