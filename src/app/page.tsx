@@ -43,7 +43,7 @@ export default function LandingPage() {
                 High-Density <span className="text-primary">Intelligence</span> for the Next Era.
               </h1>
               <p className="text-xl text-muted-foreground mb-10 max-w-2xl leading-relaxed">
-                Experience the precision of Gemini 3 Flash with an optimized interface designed for high-throughput workflows and continuous uptime through automated key rotation.
+                Experience precision intelligence with an optimized interface designed for high-throughput workflows and continuous uptime through automated key rotation.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button asChild size="lg" className="font-headline h-14 px-8 text-lg">
@@ -87,7 +87,7 @@ export default function LandingPage() {
                 {
                   icon: <Zap className="w-10 h-10 text-primary" />,
                   title: "Flash Optimization",
-                  description: "Leverages the ultra-low latency of gemini-3-flash-preview for real-time streaming and rapid context understanding."
+                  description: "Leverages ultra-low latency for real-time streaming and rapid context understanding across sessions."
                 },
                 {
                   icon: <Shield className="w-10 h-10 text-primary" />,
@@ -113,7 +113,7 @@ export default function LandingPage() {
             <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
               <div className="max-w-xl">
                 <h2 className="text-3xl font-headline font-bold mb-4">Platform Capabilities</h2>
-                <p className="text-muted-foreground">Mahi AI II is engineered for developers and researchers who require persistent, high-performance LLM access without interruptions.</p>
+                <p className="text-muted-foreground">Mahi AI II is engineered for developers and researchers who require persistent, high-performance AI access without interruptions.</p>
               </div>
               <Button asChild variant="link" className="text-primary font-headline p-0 h-auto">
                 <Link href="/chat">
@@ -144,7 +144,7 @@ export default function LandingPage() {
                 <div>
                   <h3 className="text-3xl font-headline font-bold mb-6">Designed for Precision.</h3>
                   <div className="space-y-6">
-                    <p className="text-muted-foreground">Our interface follows the "Gemini Minimal" design philosophy, removing unnecessary clutter to focus on the content. The Soft Lavender accents guide your eye to key model outputs and state transitions.</p>
+                    <p className="text-muted-foreground">Our interface follows a minimal design philosophy, removing unnecessary clutter to focus on the content. The Soft Lavender accents guide your eye to key model outputs and state transitions.</p>
                     <ul className="space-y-3">
                       <li className="flex items-center gap-3 text-sm">
                         <div className="w-1.5 h-1.5 rounded-full bg-accent"></div>
