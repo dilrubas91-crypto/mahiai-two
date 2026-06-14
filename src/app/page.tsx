@@ -48,7 +48,7 @@ export default function LandingPage() {
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link href="/chat">
                   <Button size="lg" className="font-headline h-14 px-8 text-lg">
-                    Enter Console <ArrowRight className="ml-2 w-5 h-5" />
+                    Launch Console <ArrowRight className="ml-2 w-5 h-5" />
                   </Button>
                 </Link>
                 <Button variant="outline" size="lg" className="font-headline h-14 px-8 text-lg">
