@@ -48,6 +48,15 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
       }
     }
     setIsMounted(true);
+
+    // Listen for external clear requests
+    const handleClear = () => {
+      setMessages([]);
+      setInputValue('');
+      localStorage.removeItem(STORAGE_KEY);
+    };
+    window.addEventListener('chat-cleared', handleClear);
+    return () => window.removeEventListener('chat-cleared', handleClear);
   }, []);
 
   // Persist messages to localStorage
@@ -62,9 +71,11 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
   }, [messages, isLoading]);
 
   const handleNewChat = () => {
-    setMessages([]);
-    setInputValue('');
-    localStorage.removeItem(STORAGE_KEY);
+    if (confirm("Clear current conversation?")) {
+      setMessages([]);
+      setInputValue('');
+      localStorage.removeItem(STORAGE_KEY);
+    }
   };
 
   const handleImageClick = () => {
@@ -213,9 +224,10 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
             rows={1}
             value={inputValue}
             onChange={(e) => {
-              setInputValue(e.target.value);
-              e.target.style.height = 'auto';
-              e.target.style.height = e.target.scrollHeight + 'px';
+              const target = e.target as HTMLTextAreaElement;
+              target.style.height = 'auto';
+              target.style.height = target.scrollHeight + 'px';
+              setInputValue(target.value);
             }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {

@@ -2,9 +2,9 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuAction } from '@/components/ui/sidebar';
 import { ChatWindow } from '@/components/chat/chat-window';
-import { Settings, MessageSquare, History, Plus, RefreshCw, LogOut, Info } from 'lucide-react';
+import { Settings, MessageSquare, History, Plus, RefreshCw, LogOut, Info, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function ChatPage() {
@@ -26,6 +26,13 @@ export default function ChatPage() {
     return () => clearInterval(interval);
   }, []);
 
+  const handleDeleteChat = () => {
+    if (confirm("Are you sure you want to delete this chat history?")) {
+      localStorage.removeItem('mahi_ai_chat_history');
+      window.dispatchEvent(new CustomEvent('chat-cleared'));
+    }
+  };
+
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-background overflow-hidden">
@@ -38,7 +45,10 @@ export default function ChatPage() {
               </div>
               <span className="font-headline font-bold text-lg">MAHI AI II</span>
             </div>
-            <button className="w-full flex items-center gap-2 px-3 py-2 rounded-md bg-secondary text-sm font-medium hover:bg-secondary/80 transition-colors">
+            <button 
+              onClick={() => window.dispatchEvent(new CustomEvent('chat-cleared'))}
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-md bg-secondary text-sm font-medium hover:bg-secondary/80 transition-colors"
+            >
               <Plus className="w-4 h-4" /> New Session
             </button>
           </SidebarHeader>
@@ -50,6 +60,10 @@ export default function ChatPage() {
                   <MessageSquare className="w-4 h-4" />
                   <span>Current Chat</span>
                 </SidebarMenuButton>
+                <SidebarMenuAction onClick={handleDeleteChat} showOnHover>
+                  <Trash2 className="w-4 h-4 text-destructive" />
+                  <span className="sr-only">Delete chat</span>
+                </SidebarMenuAction>
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton>
@@ -75,7 +89,7 @@ export default function ChatPage() {
                   <div className={`w-8 h-1 rounded ${activeKeyIndex === 0 ? 'bg-primary' : 'bg-muted'}`}></div>
                   <div className={`w-8 h-1 rounded ${activeKeyIndex === 1 ? 'bg-primary' : 'bg-muted'}`}></div>
                   <div className={`w-8 h-1 rounded ${activeKeyIndex === 2 ? 'bg-primary' : 'bg-muted'}`}></div>
-                  <div className={`w-8 h-1 rounded ${activeKeyIndex === 3 ? 'bg-primary' : 'bg-muted'}`}></div>
+                  <div className={`` + (activeKeyIndex === 3 ? 'bg-primary' : 'bg-muted') + ` w-8 h-1 rounded`}></div>
                 </div>
                 <div className="mt-3 flex items-center gap-2 text-[10px] text-muted-foreground font-mono">
                   <RefreshCw className={`w-3 h-3 ${isRotating ? 'animate-spin' : ''}`} />
