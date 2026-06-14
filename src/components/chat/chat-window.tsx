@@ -44,7 +44,11 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
     setIsLoading(true);
 
     try {
-      const response = await chatWithGeminiFlash({ query: userMessage.content });
+      // অ্যাক্টিভ কি ইনডেক্স সহ কল করা হচ্ছে
+      const response = await chatWithGeminiFlash({ 
+        query: userMessage.content,
+        keyIndex: activeKeyIndex
+      });
       
       const assistantMessage: Message = {
         role: 'assistant',
@@ -68,7 +72,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
     <div className="w-full h-full max-w-4xl mx-auto flex flex-col relative px-4">
       {/* API Banner */}
       {isRotating && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 text-primary text-xs font-headline font-medium border border-primary/30">
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 text-primary text-xs font-headline font-medium border border-primary/30 backdrop-blur-sm">
           <RefreshCw className="w-3 h-3 animate-spin" />
           ROTATING API_KEY_0{activeKeyIndex + 1}
         </div>
@@ -83,7 +87,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
             </div>
             <div className="max-w-md space-y-3">
               <h2 className="text-2xl font-headline font-bold">Mahi AI Precision Console</h2>
-              <p className="text-muted-foreground">Gemini API ব্যবহার করে আপনার প্রশ্ন জিজ্ঞাসা করুন।</p>
+              <p className="text-muted-foreground">Gemini API ব্যবহার করে আপনার প্রশ্ন জিজ্ঞাসা করুন। আপনার সিস্টেম বর্তমানে ৩টি কি (Key) রোটেট করছে।</p>
             </div>
           </div>
         ) : (
@@ -144,7 +148,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
       <div className="py-6 w-full">
         <form 
           onSubmit={handleSubmit}
-          className="relative group bg-secondary/50 border border-border focus-within:border-primary/50 rounded-2xl transition-all"
+          className="relative group bg-secondary/50 border border-border focus-within:border-primary/50 rounded-2xl transition-all shadow-lg"
         >
           <textarea 
             className="w-full bg-transparent border-none focus:ring-0 text-sm py-4 px-6 pr-16 min-h-[56px] max-h-48 resize-none placeholder:text-muted-foreground/60"
