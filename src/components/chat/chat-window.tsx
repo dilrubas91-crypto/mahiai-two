@@ -44,7 +44,6 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
     setIsLoading(true);
 
     try {
-      // অ্যাক্টিভ কি ইনডেক্স সহ কল করা হচ্ছে
       const response = await chatWithGeminiFlash({ 
         query: userMessage.content,
         keyIndex: activeKeyIndex

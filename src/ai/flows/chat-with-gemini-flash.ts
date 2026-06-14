@@ -1,6 +1,7 @@
 'use server';
 /**
- * @fileOverview Gemini API-র সাথে সরাসরি কথা বলার মাধ্যম এবং API Key রোটেশন।
+ * @fileOverview সরাসরি Gemini API কল এবং API Key রোটেশন।
+ * মডেল আপডেট: gemini-3-flash-preview
  */
 
 const API_KEYS = [
@@ -10,13 +11,13 @@ const API_KEYS = [
 ];
 
 export async function chatWithGeminiFlash(input: { query: string, keyIndex?: number }) {
-  // কি রোটেশন লজিক: ইনপুট ইনডেক্স অনুযায়ী কি সিলেক্ট করা
+  // কি রোটেশন লজিক
   const index = (input.keyIndex ?? 0) % API_KEYS.length;
   const apiKey = API_KEYS[index];
 
   try {
-    // সরাসরি Gemini API-তে ফেচ (Fetch) কল (Model: gemini-1.5-flash)
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+    // মডেল পরিবর্তন করা হয়েছে: gemini-3-flash-preview
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -33,7 +34,6 @@ export async function chatWithGeminiFlash(input: { query: string, keyIndex?: num
     
     if (data.error) {
       console.error('API Error:', data.error);
-      // যদি কি লিক হয়ে থাকে বা অন্য কোনো এরর আসে
       return { 
         response: `### ⚠️ API Error (ID: ${index + 1})\n${data.error.message || "এই API Key-টি কাজ করছে না।"}` 
       };
