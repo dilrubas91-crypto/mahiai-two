@@ -190,10 +190,12 @@ export default function ChatPage() {
                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton className="text-destructive">
-                  <LogOut className="w-4 h-4" />
-                  <span>Exit Console</span>
-                </SidebarMenuButton>
+                <Link href="/" className="w-full">
+                  <SidebarMenuButton className="text-destructive">
+                    <LogOut className="w-4 h-4" />
+                    <span>Exit Console</span>
+                  </SidebarMenuButton>
+                </Link>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarFooter>
