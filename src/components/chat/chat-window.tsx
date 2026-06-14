@@ -246,7 +246,7 @@ export function ChatWindow({ messages, activeKeyIndex, isRotating, onUpdateMessa
       <div className="w-full max-w-3xl mx-auto px-4 pb-4 md:pb-8 pt-2">
         <form 
           onSubmit={handleSubmit}
-          className="relative group bg-secondary/80 backdrop-blur-xl border border-border focus-within:border-primary/50 rounded-[1.5rem] md:rounded-[2rem] transition-all duration-500 shadow-2xl overflow-hidden px-2 md:px-3 py-1.5 md:py-2 flex items-end gap-1 md:gap-2"
+          className="relative group bg-secondary/80 backdrop-blur-xl border border-border focus-within:border-border rounded-[1.5rem] md:rounded-[2rem] transition-all duration-500 shadow-2xl overflow-hidden px-2 md:px-3 py-1.5 md:py-2 flex items-end gap-1 md:gap-2"
         >
           <Button 
             type="button"
@@ -260,7 +260,7 @@ export function ChatWindow({ messages, activeKeyIndex, isRotating, onUpdateMessa
           </Button>
           
           <textarea 
-            className="flex-1 bg-transparent border-none focus:ring-0 text-sm md:text-base py-2 md:py-3 px-2 md:px-3 min-h-[40px] md:min-h-[48px] max-h-48 resize-none placeholder:text-muted-foreground/40 scrollbar-hide"
+            className="flex-1 bg-transparent border-none focus:outline-none focus:ring-0 text-sm md:text-base py-2 md:py-3 px-2 md:px-3 min-h-[40px] md:min-h-[48px] max-h-48 resize-none placeholder:text-muted-foreground/40 scrollbar-hide"
             placeholder="Type your message..."
             rows={1}
             value={inputValue}
