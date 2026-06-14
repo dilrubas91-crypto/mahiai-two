@@ -16,10 +16,13 @@ type Message = {
   timestamp: Date;
 };
 
+const STORAGE_KEY = 'mahi_ai_chat_history';
+
 export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: number; isRotating: boolean }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -29,6 +32,31 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
     }
   };
 
+  // Hydration fix and initial load
+  useEffect(() => {
+    const savedMessages = localStorage.getItem(STORAGE_KEY);
+    if (savedMessages) {
+      try {
+        const parsed = JSON.parse(savedMessages);
+        const formatted = parsed.map((msg: any) => ({
+          ...msg,
+          timestamp: new Date(msg.timestamp)
+        }));
+        setMessages(formatted);
+      } catch (error) {
+        console.error("Failed to load chat history:", error);
+      }
+    }
+    setIsMounted(true);
+  }, []);
+
+  // Persist messages to localStorage
+  useEffect(() => {
+    if (isMounted) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    }
+  }, [messages, isMounted]);
+
   useEffect(() => {
     scrollToBottom();
   }, [messages, isLoading]);
@@ -36,6 +64,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
   const handleNewChat = () => {
     setMessages([]);
     setInputValue('');
+    localStorage.removeItem(STORAGE_KEY);
   };
 
   const handleImageClick = () => {
@@ -80,6 +109,10 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
     }
   };
 
+  if (!isMounted) {
+    return null; // Prevent hydration mismatch
+  }
+
   return (
     <div className="w-full h-full flex flex-col relative">
       <input 
@@ -88,12 +121,10 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
         className="hidden" 
         accept="image/*"
         onChange={(e) => {
-          // Placeholder for image handling
           console.log("Image selected:", e.target.files?.[0]);
         }}
       />
       
-      {/* Messages Area */}
       <ScrollArea className="flex-1 w-full">
         <div className="max-w-3xl mx-auto px-4 py-12">
           {messages.length === 0 ? (
@@ -160,7 +191,6 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
         </div>
       </ScrollArea>
 
-      {/* Input Area - Pill shaped floating input */}
       <div className="w-full max-w-3xl mx-auto px-4 pb-6 pt-2">
         <form 
           onSubmit={handleSubmit}
@@ -221,7 +251,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
         </form>
         
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-           {isRotating && (
+          {isRotating && (
             <div className="flex items-center gap-2 text-[10px] font-headline font-bold text-primary tracking-widest uppercase animate-pulse">
               <RefreshCw className="w-3 h-3 animate-spin" />
               Key Rotation Active (ID: 0{activeKeyIndex + 1})
