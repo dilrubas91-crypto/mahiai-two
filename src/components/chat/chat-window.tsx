@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
@@ -56,7 +55,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
     } catch (error) {
       const errorMessage: Message = {
         role: 'assistant',
-        content: "Error: Failed to process query. The connection to the AI model was interrupted.",
+        content: "Error: AI মডেলের সাথে যোগাযোগ বিচ্ছিন্ন হয়েছে।",
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMessage]);
@@ -67,15 +66,15 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
 
   return (
     <div className="w-full h-full max-w-4xl mx-auto flex flex-col relative px-4">
-      {/* API Rotation Pulse Banner */}
+      {/* API Banner */}
       {isRotating && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 text-primary text-xs font-headline font-medium border border-primary/30 animate-in fade-in slide-in-from-top-4">
-          <Terminal className="w-3 h-3" />
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 text-primary text-xs font-headline font-medium border border-primary/30">
+          <RefreshCw className="w-3 h-3 animate-spin" />
           ROTATING API_KEY_0{activeKeyIndex + 1}
         </div>
       )}
 
-      {/* Messages View */}
+      {/* Messages */}
       <ScrollArea className="flex-1 py-8 px-2">
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center pt-24 space-y-8">
@@ -84,23 +83,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
             </div>
             <div className="max-w-md space-y-3">
               <h2 className="text-2xl font-headline font-bold">Mahi AI Precision Console</h2>
-              <p className="text-muted-foreground">Powered by Gemini. Send a query to start an ultra-low latency session.</p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-lg">
-              {[
-                "Explain quantum entanglement with diagrams",
-                "Draft a high-density system architecture for Mahi AI II",
-                "Analyze the rate-limit benefits of key rotation",
-                "Generate a Space Grotesk styled UI component"
-              ].map((prompt, i) => (
-                <button 
-                  key={i} 
-                  onClick={() => setInputValue(prompt)}
-                  className="p-3 text-left text-xs bg-secondary/30 hover:bg-secondary/60 border border-border rounded-lg transition-colors"
-                >
-                  {prompt}
-                </button>
-              ))}
+              <p className="text-muted-foreground">Gemini API ব্যবহার করে আপনার প্রশ্ন জিজ্ঞাসা করুন।</p>
             </div>
           </div>
         ) : (
@@ -132,24 +115,13 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
                 </div>
                 
                 <div className={cn(
-                  "p-4 rounded-2xl text-sm leading-relaxed max-w-[90%] chat-gradient-border",
-                  msg.role === 'user' ? "bg-secondary/40" : "bg-card shadow-sm"
+                  "p-4 rounded-2xl text-sm leading-relaxed max-w-[90%] border",
+                  msg.role === 'user' ? "bg-secondary/40 border-border" : "bg-card border-primary/20 shadow-sm"
                 )}>
-                  <div className="markdown-content whitespace-pre-wrap">
+                  <div className="whitespace-pre-wrap">
                     {msg.content}
                   </div>
                 </div>
-
-                {msg.role === 'assistant' && (
-                  <div className="flex gap-4 mt-2 px-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button className="text-[10px] text-muted-foreground flex items-center gap-1 hover:text-foreground">
-                      <Copy className="w-3 h-3" /> Copy
-                    </button>
-                    <button className="text-[10px] text-muted-foreground flex items-center gap-1 hover:text-foreground">
-                      <RefreshCw className="w-3 h-3" /> Regenerate
-                    </button>
-                  </div>
-                )}
               </div>
             ))}
             {isLoading && (
@@ -168,15 +140,15 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
         )}
       </ScrollArea>
 
-      {/* Input Area */}
+      {/* Input */}
       <div className="py-6 w-full">
         <form 
           onSubmit={handleSubmit}
-          className="relative group bg-secondary/50 border border-border focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 rounded-2xl transition-all duration-300"
+          className="relative group bg-secondary/50 border border-border focus-within:border-primary/50 rounded-2xl transition-all"
         >
           <textarea 
             className="w-full bg-transparent border-none focus:ring-0 text-sm py-4 px-6 pr-16 min-h-[56px] max-h-48 resize-none placeholder:text-muted-foreground/60"
-            placeholder="Query Mahi Console..."
+            placeholder="আপনার প্রশ্ন লিখুন..."
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => {
@@ -191,7 +163,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
               type="submit" 
               size="icon" 
               className={cn(
-                "w-8 h-8 rounded-lg transition-all",
+                "w-8 h-8 rounded-lg",
                 inputValue.trim() ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
               )}
               disabled={!inputValue.trim() || isLoading}

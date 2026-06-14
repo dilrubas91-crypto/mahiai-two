@@ -1,44 +1,27 @@
-
 'use server';
 /**
- * @fileOverview A simplified Genkit flow for conversing with Gemini.
+ * @fileOverview Gemini API-র সাথে কথা বলার সহজ মাধ্যম।
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
 
-const ChatWithGeminiFlashInputSchema = z.object({
-  query: z.string().describe('The user’s text query.'),
-});
-export type ChatWithGeminiFlashInput = z.infer<typeof ChatWithGeminiFlashInputSchema>;
-
-const ChatWithGeminiFlashOutputSchema = z.object({
-  response: z.string().describe('The AI-generated response.'),
-});
-export type ChatWithGeminiFlashOutput = z.infer<typeof ChatWithGeminiFlashOutputSchema>;
-
-export async function chatWithGeminiFlash(input: ChatWithGeminiFlashInput): Promise<ChatWithGeminiFlashOutput> {
+export async function chatWithGeminiFlash(input: { query: string }) {
   try {
-    return await chatWithGeminiFlashFlow(input);
+    // সরাসরি Gemini API কল করা হচ্ছে
+    const { text } = await ai.generate(input.query);
+    return { response: text };
   } catch (error: any) {
-    console.error('Gemini API Error:', error);
+    console.error('Gemini Error:', error);
+    
+    // যদি API Key লিক হয়ে থাকে বা অন্য কোনো সমস্যা হয়, সেটি পরিষ্কারভাবে জানানো হবে
+    if (error.message?.includes('leaked') || error.message?.includes('403')) {
+      return { 
+        response: "### ⚠️ API Key Error\nআপনার Gemini API Key-টি অবৈধ বা লিক হয়ে গেছে। দয়া করে Google AI Studio থেকে নতুন একটি কী (Key) নিয়ে আপনার এনভায়রনমেন্ট ভেরিয়েবলে যুক্ত করুন।" 
+      };
+    }
+    
     return { 
-      response: "### ❌ Error\nFailed to get a response from Gemini. Please check your API key and network connection." 
+      response: "### ❌ Error\nGemini থেকে উত্তর পাওয়া যায়নি। আপনার নেটওয়ার্ক কানেকশন অথবা API Key চেক করুন।" 
     };
   }
 }
-
-const chatWithGeminiFlashFlow = ai.defineFlow(
-  {
-    name: 'chatWithGeminiFlashFlow',
-    inputSchema: ChatWithGeminiFlashInputSchema,
-    outputSchema: ChatWithGeminiFlashOutputSchema,
-  },
-  async (input) => {
-    const { text } = await ai.generate({
-      prompt: input.query,
-    });
-
-    return { response: text };
-  }
-);
