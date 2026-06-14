@@ -29,7 +29,8 @@ export async function chatWithGeminiFlash(input: ChatWithGeminiFlashInput): Prom
     return await chatWithGeminiFlashFlow(input);
   } catch (error: any) {
     // If the API key is leaked or forbidden (403), provide actionable advice to the user.
-    if (error.message?.toLowerCase().includes('leaked') || error.message?.includes('403')) {
+    const errorMessage = error.message?.toLowerCase() || '';
+    if (errorMessage.includes('leaked') || errorMessage.includes('403') || errorMessage.includes('forbidden')) {
       return { 
         response: `### ⚠️ Security Alert: API Key Revoked\n\nIt appears your **Gemini API Key** has been reported as leaked and has been automatically revoked by Google for your security. \n\n**To restore service:**\n1. Go to the [Google AI Studio API Keys page](https://aistudio.google.com/app/apikey).\n2. Generate a **new API key**.\n3. Update your environment variables (e.g., \`GOOGLE_GENAI_API_KEY\`) with the new value.\n4. Restart your application.`
       };
