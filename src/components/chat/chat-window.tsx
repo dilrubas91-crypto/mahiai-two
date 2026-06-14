@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, User, Bot, Sparkles, RefreshCw } from 'lucide-react';
+import { Send, User, Bot, Sparkles, RefreshCw, Plus, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { chatWithGeminiFlash } from '@/ai/flows/chat-with-gemini-flash';
 import { cn } from '@/lib/utils';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 type Message = {
   role: 'user' | 'assistant';
@@ -27,7 +29,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, isLoading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +60,7 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
     } catch (error) {
       const errorMessage: Message = {
         role: 'assistant',
-        content: "Error: AI মডেলের সাথে যোগাযোগ বিচ্ছিন্ন হয়েছে।",
+        content: "### ❌ Error\nAI মডেলের সাথে যোগাযোগ বিচ্ছিন্ন হয়েছে। অনুগ্রহ করে আপনার ইন্টারনেট সংযোগ বা API Key চেক করুন।",
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMessage]);
@@ -68,92 +70,99 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
   };
 
   return (
-    <div className="w-full h-full max-w-4xl mx-auto flex flex-col relative px-4">
-      {/* API Banner */}
-      {isRotating && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 text-primary text-xs font-headline font-medium border border-primary/30 backdrop-blur-sm">
-          <RefreshCw className="w-3 h-3 animate-spin" />
-          ROTATING API_KEY_0{activeKeyIndex + 1}
+    <div className="w-full h-full flex flex-col relative">
+      {/* Messages Area */}
+      <ScrollArea className="flex-1 w-full">
+        <div className="max-w-3xl mx-auto px-4 py-12">
+          {messages.length === 0 ? (
+            <div className="h-[60vh] flex flex-col items-center justify-center text-center space-y-6">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-primary to-accent flex items-center justify-center animate-pulse">
+                <Sparkles className="w-6 h-6 text-white" />
+              </div>
+              <div className="space-y-2">
+                <h1 className="text-4xl font-headline font-bold text-foreground">Hello! How can I help you today?</h1>
+                <p className="text-muted-foreground max-w-sm mx-auto">Mahi AI Gemini Console is ready to assist with your queries using precision intelligence.</p>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-10">
+              {messages.map((msg, idx) => (
+                <div 
+                  key={idx} 
+                  className={cn(
+                    "flex gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500 ease-out",
+                    msg.role === 'user' ? "flex-row-reverse" : "flex-row"
+                  )}
+                >
+                  <div className={cn(
+                    "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
+                    msg.role === 'assistant' ? "bg-gradient-to-br from-primary to-accent" : "bg-secondary border border-border"
+                  )}>
+                    {msg.role === 'assistant' ? (
+                      <Sparkles className="w-4 h-4 text-white" />
+                    ) : (
+                      <User className="w-4 h-4 text-foreground" />
+                    )}
+                  </div>
+                  
+                  <div className={cn(
+                    "max-w-[85%] rounded-2xl p-4 text-sm leading-relaxed",
+                    msg.role === 'user' ? "bg-secondary/60 text-foreground" : "bg-transparent text-foreground markdown-content w-full"
+                  )}>
+                    {msg.role === 'assistant' ? (
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                        {msg.content}
+                      </ReactMarkdown>
+                    ) : (
+                      <div className="whitespace-pre-wrap">{msg.content}</div>
+                    )}
+                  </div>
+                </div>
+              ))}
+              
+              {isLoading && (
+                <div className="flex gap-4 animate-in fade-in duration-300">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shrink-0 animate-pulse">
+                    <Sparkles className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="space-y-2 flex-1 pt-2">
+                    <div className="h-2 w-full bg-secondary rounded animate-pulse" />
+                    <div className="h-2 w-3/4 bg-secondary rounded animate-pulse" />
+                    <div className="h-2 w-1/2 bg-secondary rounded animate-pulse" />
+                  </div>
+                </div>
+              )}
+              <div ref={scrollRef} />
+            </div>
+          )}
         </div>
-      )}
-
-      {/* Messages */}
-      <ScrollArea className="flex-1 py-8 px-2">
-        {messages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center pt-24 space-y-8">
-            <div className="w-16 h-16 rounded-2xl bg-secondary flex items-center justify-center border border-border">
-              <Bot className="w-10 h-10 text-primary" />
-            </div>
-            <div className="max-w-md space-y-3">
-              <h2 className="text-2xl font-headline font-bold">Mahi AI Precision Console</h2>
-              <p className="text-muted-foreground">Gemini API ব্যবহার করে আপনার প্রশ্ন জিজ্ঞাসা করুন। আপনার সিস্টেম বর্তমানে ৩টি কি (Key) রোটেট করছে।</p>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-8 max-w-3xl mx-auto pb-12">
-            {messages.map((msg, idx) => (
-              <div 
-                key={idx} 
-                className={cn(
-                  "group animate-in fade-in slide-in-from-bottom-2 duration-500",
-                  msg.role === 'user' ? "flex flex-col items-end" : "flex flex-col items-start"
-                )}
-              >
-                <div className="flex items-center gap-2 mb-2">
-                   {msg.role === 'assistant' ? (
-                     <>
-                      <div className="w-6 h-6 rounded-md bg-primary flex items-center justify-center">
-                        <Bot className="w-3.5 h-3.5 text-primary-foreground" />
-                      </div>
-                      <span className="text-[10px] font-bold tracking-widest text-primary uppercase">Mahi Assistant</span>
-                     </>
-                   ) : (
-                     <>
-                      <span className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">User Terminal</span>
-                      <div className="w-6 h-6 rounded-md bg-secondary flex items-center justify-center border border-border">
-                        <User className="w-3.5 h-3.5 text-foreground" />
-                      </div>
-                     </>
-                   )}
-                </div>
-                
-                <div className={cn(
-                  "p-4 rounded-2xl text-sm leading-relaxed max-w-[90%] border",
-                  msg.role === 'user' ? "bg-secondary/40 border-border" : "bg-card border-primary/20 shadow-sm"
-                )}>
-                  <div className="whitespace-pre-wrap">
-                    {msg.content}
-                  </div>
-                </div>
-              </div>
-            ))}
-            {isLoading && (
-              <div className="flex flex-col items-start space-y-2 animate-pulse">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-6 h-6 rounded-md bg-primary/20 flex items-center justify-center">
-                    <Bot className="w-3.5 h-3.5 text-primary/50" />
-                  </div>
-                  <span className="text-[10px] font-bold tracking-widest text-primary/50 uppercase italic">Thinking...</span>
-                </div>
-                <div className="w-full max-w-sm h-12 bg-secondary/20 rounded-2xl"></div>
-              </div>
-            )}
-            <div ref={scrollRef} />
-          </div>
-        )}
       </ScrollArea>
 
-      {/* Input */}
-      <div className="py-6 w-full">
+      {/* Input Area - Pill shaped floating input */}
+      <div className="w-full max-w-3xl mx-auto px-4 pb-6 pt-2">
         <form 
           onSubmit={handleSubmit}
-          className="relative group bg-secondary/50 border border-border focus-within:border-primary/50 rounded-2xl transition-all shadow-lg"
+          className="relative group bg-secondary/80 backdrop-blur-md border border-border focus-within:border-primary/50 rounded-full transition-all duration-300 shadow-xl overflow-hidden px-2 py-1 flex items-end gap-2"
         >
+          <Button 
+            type="button"
+            variant="ghost" 
+            size="icon" 
+            className="w-10 h-10 rounded-full text-muted-foreground hover:bg-secondary shrink-0"
+          >
+            <Plus className="w-5 h-5" />
+          </Button>
+          
           <textarea 
-            className="w-full bg-transparent border-none focus:ring-0 text-sm py-4 px-6 pr-16 min-h-[56px] max-h-48 resize-none placeholder:text-muted-foreground/60"
-            placeholder="আপনার প্রশ্ন লিখুন..."
+            className="flex-1 bg-transparent border-none focus:ring-0 text-sm py-3 px-2 min-h-[44px] max-h-48 resize-none placeholder:text-muted-foreground/60 scrollbar-hide"
+            placeholder="Ask Mahi AI anything..."
+            rows={1}
             value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
+            onChange={(e) => {
+              setInputValue(e.target.value);
+              e.target.style.height = 'auto';
+              e.target.style.height = e.target.scrollHeight + 'px';
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
@@ -161,13 +170,22 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
               }
             }}
           />
-          <div className="absolute right-3 bottom-3 flex items-center gap-2">
+          
+          <div className="flex items-center gap-1 shrink-0 pb-1">
+            <Button 
+              type="button"
+              variant="ghost" 
+              size="icon" 
+              className="w-10 h-10 rounded-full text-muted-foreground hover:bg-secondary"
+            >
+              <ImageIcon className="w-5 h-5" />
+            </Button>
             <Button 
               type="submit" 
               size="icon" 
               className={cn(
-                "w-8 h-8 rounded-lg",
-                inputValue.trim() ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
+                "w-10 h-10 rounded-full transition-all duration-300",
+                inputValue.trim() ? "bg-primary text-primary-foreground shadow-lg scale-100" : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed scale-90"
               )}
               disabled={!inputValue.trim() || isLoading}
             >
@@ -175,9 +193,17 @@ export function ChatWindow({ activeKeyIndex, isRotating }: { activeKeyIndex: num
             </Button>
           </div>
         </form>
-        <div className="mt-3 text-[10px] text-center text-muted-foreground/60 flex items-center justify-center gap-4">
-          <span className="flex items-center gap-1"><Sparkles className="w-3 h-3" /> Precision Model Enabled</span>
-          <span className="flex items-center gap-1"><RefreshCw className="w-3 h-3" /> API Key Rotation Active</span>
+        
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+           {isRotating && (
+            <div className="flex items-center gap-2 text-[10px] font-headline font-bold text-primary tracking-widest uppercase animate-pulse">
+              <RefreshCw className="w-3 h-3 animate-spin" />
+              Key Rotation Active (ID: 0{activeKeyIndex + 1})
+            </div>
+          )}
+          <div className="text-[10px] text-muted-foreground/60 flex items-center gap-1 uppercase tracking-tighter">
+            <Bot className="w-3 h-3" /> Gemini 3 Flash Preview
+          </div>
         </div>
       </div>
     </div>
