@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, User, Bot, RefreshCw, Plus, Image as ImageIcon } from 'lucide-react';
+import { Send, User, Bot, RefreshCw, Plus, Image as ImageIcon, Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { chatWithGeminiFlash } from '@/ai/flows/chat-with-gemini-flash';
@@ -17,6 +17,52 @@ interface ChatWindowProps {
   isRotating: boolean;
   onUpdateMessages: (messages: Message[]) => void;
   onNewChat: () => void;
+}
+
+interface CodeBlockProps {
+  language: string;
+  value: string;
+}
+
+function CodeBlock({ language, value }: CodeBlockProps) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy text: ', err);
+    }
+  };
+
+  return (
+    <div className="relative group my-4 rounded-xl overflow-hidden border border-border/50 bg-secondary/80">
+      <div className="flex items-center justify-between px-4 py-2 bg-secondary text-[10px] font-mono text-muted-foreground uppercase tracking-widest border-b border-border/50">
+        <span>{language || 'code'}</span>
+        <button
+          onClick={handleCopy}
+          className="flex items-center gap-1.5 hover:text-foreground transition-colors"
+        >
+          {copied ? (
+            <>
+              <Check className="w-3 h-3 text-green-500" />
+              <span>Copied!</span>
+            </>
+          ) : (
+            <>
+              <Copy className="w-3 h-3" />
+              <span>Copy</span>
+            </>
+          )}
+        </button>
+      </div>
+      <pre className="p-4 overflow-x-auto scrollbar-hide text-sm">
+        <code className={language ? `language-${language}` : ''}>{value}</code>
+      </pre>
+    </div>
+  );
 }
 
 export function ChatWindow({ messages, activeKeyIndex, isRotating, onUpdateMessages, onNewChat }: ChatWindowProps) {
@@ -69,7 +115,7 @@ export function ChatWindow({ messages, activeKeyIndex, isRotating, onUpdateMessa
     } catch (error) {
       const errorMessage: Message = {
         role: 'assistant',
-        content: "### ❌ Connection Error\nAI মডেলের সাথে যোগাযোগ করা সম্ভব হচ্ছে না। আপনার ইন্টারনেট সংযোগ বা API Key চেক করুন।",
+        content: "### ❌ Connection Error\nMAHI AI-র সাথে যোগাযোগ করা সম্ভব হচ্ছে না। আপনার ইন্টারনেট সংযোগ বা API Key চেক করুন।",
         timestamp: new Date(),
       };
       onUpdateMessages([...updatedMessages, errorMessage]);
@@ -99,7 +145,7 @@ export function ChatWindow({ messages, activeKeyIndex, isRotating, onUpdateMessa
               </div>
               <div className="space-y-3">
                 <h1 className="text-4xl md:text-5xl font-headline font-bold text-foreground tracking-tight">How can I help you?</h1>
-                <p className="text-muted-foreground max-w-md mx-auto leading-relaxed">Mahi AI is powered by Gemini 3 Flash for high-precision intelligence and rapid response times.</p>
+                <p className="text-muted-foreground max-w-md mx-auto leading-relaxed">MAHI AI II is ready for high-precision intelligence and rapid response times.</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-lg mt-4">
                 {["Explain quantum physics", "Write a Python script", "Summarize this article", "Help me brainstorm"].map((text) => (
@@ -140,7 +186,27 @@ export function ChatWindow({ messages, activeKeyIndex, isRotating, onUpdateMessa
                   )}>
                     {msg.role === 'assistant' ? (
                       <div className="markdown-content">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                        <ReactMarkdown 
+                          remarkPlugins={[remarkGfm]}
+                          components={{
+                            code({ node, className, children, ...props }: any) {
+                              const match = /language-(\w+)/.exec(className || '');
+                              if (match) {
+                                return (
+                                  <CodeBlock 
+                                    language={match[1]} 
+                                    value={String(children).replace(/\n$/, '')} 
+                                  />
+                                );
+                              }
+                              return <code className={className} {...props}>{children}</code>;
+                            },
+                            pre({ children }) {
+                              // By default pre will just pass children to code component above
+                              return <>{children}</>;
+                            }
+                          }}
+                        >
                           {msg.content}
                         </ReactMarkdown>
                       </div>
@@ -236,7 +302,7 @@ export function ChatWindow({ messages, activeKeyIndex, isRotating, onUpdateMessa
             </div>
           )}
           <div className="text-[10px] text-muted-foreground/40 flex items-center gap-1 uppercase font-bold tracking-tighter">
-             GEMINI-3-FLASH-PREVIEW-ENABLED
+             PRECISION_ENGINE_V2_ACTIVE
           </div>
         </div>
       </div>
