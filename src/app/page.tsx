@@ -23,9 +23,9 @@ export default function LandingPage() {
           <nav className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-sm font-medium hover:text-primary transition-colors">Infrastructure</a>
             <a href="#capabilities" className="text-sm font-medium hover:text-primary transition-colors">Capabilities</a>
-            <Link href="/chat">
-              <Button variant="default" size="sm" className="font-headline">Launch Console</Button>
-            </Link>
+            <Button asChild variant="default" size="sm" className="font-headline">
+              <Link href="/chat">Enter Console</Link>
+            </Button>
           </nav>
         </div>
       </header>
@@ -46,11 +46,11 @@ export default function LandingPage() {
                 Experience the precision of Gemini 3 Flash with an optimized interface designed for high-throughput workflows and continuous uptime through automated key rotation.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/chat">
-                  <Button size="lg" className="font-headline h-14 px-8 text-lg">
-                    Launch Console <ArrowRight className="ml-2 w-5 h-5" />
-                  </Button>
-                </Link>
+                <Button asChild size="lg" className="font-headline h-14 px-8 text-lg">
+                  <Link href="/chat">
+                    Enter Console <ArrowRight className="ml-2 w-5 h-5" />
+                  </Link>
+                </Button>
                 <Button variant="outline" size="lg" className="font-headline h-14 px-8 text-lg">
                   Read Documentation
                 </Button>
@@ -115,9 +115,11 @@ export default function LandingPage() {
                 <h2 className="text-3xl font-headline font-bold mb-4">Platform Capabilities</h2>
                 <p className="text-muted-foreground">Mahi AI II is engineered for developers and researchers who require persistent, high-performance LLM access without interruptions.</p>
               </div>
-              <Link href="/chat">
-                <Button variant="link" className="text-primary font-headline p-0 h-auto">View all features <ArrowRight className="ml-2 w-4 h-4" /></Button>
-              </Link>
+              <Button asChild variant="link" className="text-primary font-headline p-0 h-auto">
+                <Link href="/chat">
+                  View all features <ArrowRight className="ml-2 w-4 h-4" />
+                </Link>
+              </Button>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
